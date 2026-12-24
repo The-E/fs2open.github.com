@@ -64,11 +64,24 @@ temporal_view& current_temporal_view()
 }
 }
 
+static uint32_t Temporal_reset_count = 0;
+static uint32_t Scene_camera_count = 0;
 static const velocity_camera* Current_velocity_camera = &Temporal_views[0].scene;
 static float Scene_viewport_rect[4] = {0.0f, 0.0f, 1.0f, 1.0f};
 
+uint32_t gr_get_temporal_reset_count()
+{
+	return Temporal_reset_count;
+}
+
+uint32_t gr_get_scene_camera_count()
+{
+	return Scene_camera_count;
+}
+
 void gr_reset_temporal_history()
 {
+	++Temporal_reset_count;
 	for (auto& view : Temporal_views) {
 		view.reset_requested = true;
 	}
@@ -85,6 +98,7 @@ bool gr_consume_temporal_reset()
 void gr_capture_scene_camera()
 {
 	auto& view = current_temporal_view();
+	++Scene_camera_count;
 	view.scene.capture();
 	view.cockpit_last_view_proj = view.cockpit.view_proj;
 	view.cockpit_last_sway = view.cockpit_sway;
