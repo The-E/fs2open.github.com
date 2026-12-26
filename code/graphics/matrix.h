@@ -26,6 +26,9 @@ void gr_begin_cockpit_camera(const matrix* ship_orient, const matrix* ship_last_
 void gr_end_cockpit_camera();
 // The camera that draws write motion vectors against, viewport_rect being xy offset and zw size as fractions of the target.
 void gr_get_velocity_camera(matrix4* view_proj, matrix4* previous_view_proj, float viewport_rect[4]);
+// Transforms clip coordinates of the scene camera to those of its last frame, for points that did not move in the world. It
+// stays exact far from the origin, where the product of the matrices above does not.
+void gr_get_scene_reprojection(matrix4* reprojection, float viewport_rect[4]);
 void gr_get_velocity_uniforms(graphics::velocity_camera_data* out);
 // The camera moved discontinuously, so temporal effects must not reuse earlier frames.
 void gr_reset_temporal_history();
