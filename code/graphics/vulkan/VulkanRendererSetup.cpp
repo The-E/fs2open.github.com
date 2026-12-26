@@ -702,7 +702,7 @@ bool VulkanRenderer::initializeInstance()
 	if (openxr_requested())
 		instance = vulkan_openxr_create_instance(createInstanceChain.get<vk::InstanceCreateInfo>());
 	else
-		instance = vk::createInstanceUnique(createInfo, nullptr);
+		instance = vk::createInstanceUnique(createInstanceChain.get<vk::InstanceCreateInfo>(), nullptr);
 
 	if (!instance) {
 		return false;
