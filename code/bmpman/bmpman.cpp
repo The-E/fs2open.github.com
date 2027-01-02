@@ -2698,6 +2698,7 @@ int bm_make_render_target(int width, int height, int flags) {
 	entry->dir_type = CF_TYPE_ANY;
 
 	entry->handle = n;
+	entry->load_count++;
 
 	if (entry->mem_taken) {
 		entry->bm.data = (ptr_u)bm_malloc(n, entry->mem_taken);
@@ -2997,6 +2998,13 @@ void bm_print_bitmaps() {
 #endif
 }
 
+// The backend cannot continue to draw into a target that bmpman releases
+static void stop_rendering_to(int handle) {
+	if (gr_screen.rendering_to_texture == handle) {
+		bm_set_render_target(-1);
+	}
+}
+
 int bm_release(int handle, int clear_render_targets) {
 	Assert(handle >= 0);
 
@@ -3076,6 +3084,8 @@ int bm_release(int handle, int clear_render_targets) {
 		auto slot = bm_get_slot(handle);
 		auto entry = &slot->entry;
 
+		stop_rendering_to(handle);
+
 		bm_free_data(slot, true);		// clears flags, bbp, data, etc
 
 
@@ -3106,10 +3116,6 @@ int bm_add_ref(int handle) {
 	if (!bm_is_valid(handle))
 		return -1;
 
-	// render targets are not counted, because bm_release() will not release them anyway
-	if (bm_is_render_target(handle))
-		return handle;
-
 	// animations are counted on their first frame
 	int first_frame = bm_get_info(handle);
 	if (first_frame < 0)
@@ -3130,15 +3136,15 @@ int bm_release_ref(int handle) {
 		return 0;
 
 	// a locked bitmap can't be freed right now, but our reference can still be given up; the data is then freed by a
-	// later release (render targets are never counted, see bm_add_ref())
+	// later release
 	auto be = bm_get_entry(first_frame);
-	if (be->ref_count != 0 && !bm_is_render_target(first_frame)) {
+	if (be->ref_count != 0) {
 		if (be->load_count > 0)
 			be->load_count--;
 		return 0;
 	}
 
-	return bm_release(first_frame);
+	return bm_release(first_frame, 1);
 }
 
 void bm_release_ref_deferred(int handle) {
@@ -3173,10 +3179,7 @@ bool bm_release_rendertarget(int handle) {
 		return false;
 	}
 
-	// the backend cannot continue to draw into a target that it released
-	if (gr_screen.rendering_to_texture == handle) {
-		bm_set_render_target(-1);
-	}
+	stop_rendering_to(handle);
 
 	gr_bm_release_render_target(bm_get_slot(handle));
 

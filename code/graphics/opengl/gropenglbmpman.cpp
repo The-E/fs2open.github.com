@@ -47,11 +47,12 @@ int get_num_mipmap_levels(int w, int h)
  */
 void gr_opengl_bm_free_data(bitmap_slot* slot, bool release)
 {
-	if ( release )
-		 opengl_free_texture_slot( slot );
-
+	// this must be first, because opengl_free_texture_slot() clears the id of the framebuffer
 	if ( (slot->entry.type == BM_TYPE_RENDER_TARGET_STATIC) || (slot->entry.type == BM_TYPE_RENDER_TARGET_DYNAMIC) )
 		opengl_kill_render_target( slot );
+
+	if ( release )
+		 opengl_free_texture_slot( slot );
 }
 
 /**

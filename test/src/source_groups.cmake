@@ -19,6 +19,7 @@ add_file_folder("Autopilot"
 
 add_file_folder("Bmpman"
     bmpman/test_bmpman_evict.cpp
+    bmpman/test_bmpman_render_target.cpp
     bmpman/test_eff.cpp
 )
 

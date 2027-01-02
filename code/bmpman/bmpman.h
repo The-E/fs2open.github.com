@@ -323,10 +323,8 @@ int bm_release(int handle, int clear_render_targets = 0);
  *   bm_release_ref().
  *
  * @param handle  The bitmap handle.  For animations, any frame may be passed; the reference is taken on the first frame.
- *   Render targets are not counted, since bm_release() will not release them without being explicitly asked to.
  *
- * @returns the handle the reference was taken on (the first frame for animations), or the handle itself for a render
- *   target, on which no reference is taken, or
+ * @returns the handle the reference was taken on (the first frame for animations), or
  * @returns -1 if the handle is not a valid bitmap
  */
 int bm_add_ref(int handle);
@@ -334,8 +332,9 @@ int bm_add_ref(int handle);
 /**
  * @brief Releases a load-count reference taken by bm_add_ref() or by loading the bitmap
  *
- * @details Same as bm_release(), except that any frame of an animation may be passed, and that if the bitmap is
- *   currently locked the reference is still given up; the bitmap is then freed by a later release, or at shutdown.
+ * @details Same as bm_release(), except that any frame of an animation may be passed, that the last reference to a
+ *   render target also frees it, and that if the bitmap is currently locked the reference is still given up; the bitmap
+ *   is then freed by a later release, or at shutdown.
  *
  * @param handle  The bitmap handle.  For animations, any frame may be passed; the reference is released on the first frame.
  *
@@ -702,6 +701,9 @@ void bm_print_bitmaps();
 
 /**
  * @brief Creates a render target as close to the desired resolution as possible.
+ *
+ * @details The caller owns the first load-count reference. Release it with bm_release_ref(), or with bm_release() and
+ *   clear_render_targets set.
  *
  * @returns the handle of an avilable render target if successful, or
  * @returns -1 if not successful

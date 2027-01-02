@@ -1640,7 +1640,9 @@ ADE_FUNC(loadStreamingAnim, l_Graphics, "string Filename, [boolean loop, boolean
 
 ADE_FUNC(createTexture, l_Graphics, "[number Width=512, number Height=512, enumeration Type=TEXTURE_DYNAMIC]",
 		 "Creates a texture for rendering to."
-			 "Types are TEXTURE_STATIC - for infrequent rendering - and TEXTURE_DYNAMIC - for frequent rendering.",
+			 "Types are TEXTURE_STATIC - for infrequent rendering - and TEXTURE_DYNAMIC - for frequent rendering."
+			 "<br>The texture exists for as long as a Lua handle or the engine uses it.  Keep the handle while librocket uses a link to the texture.  "
+			 "Call unload() to release the texture sooner.",
 		 "texture",
 		 "New texture handle, or invalid texture handle if texture couldn't be created")
 {
@@ -1665,8 +1667,8 @@ ADE_FUNC(createTexture, l_Graphics, "[number Width=512, number Height=512, enume
 	if(idx < 0)
 		return ade_set_error(L, "o", l_Texture.Set(texture_h()));
 
-	//Since creating a render target does not increase load count, when creating the scripting texture object we need to pass true to the constructor so that the constructor will increase the load count for us.
-	return ade_set_args(L, "o", l_Texture.Set(texture_h(idx, true)));
+	// The new render target already has one load-count reference, and the scripting object takes ownership of it.
+	return ade_set_args(L, "o", l_Texture.Set(texture_h(idx, false)));
 }
 
 ADE_FUNC(loadTexture, l_Graphics, "string Filename, [boolean LoadIfAnimation, boolean NoDropFrames]",
