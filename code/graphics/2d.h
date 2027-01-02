@@ -855,7 +855,7 @@ typedef struct screen {
 	float current_alpha = 0.0f;
 
 	bool custom_size = false;
-	int rendering_to_texture = 0; // wich texture we are rendering to, -1 if the back buffer
+	int rendering_to_texture = -1; // wich texture we are rendering to, -1 if the back buffer
 	int rendering_to_face = 0;    // wich face of the texture we are rendering to, -1 if the back buffer
 
 	int envmap_render_target = 0;
